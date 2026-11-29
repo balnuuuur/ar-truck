@@ -464,6 +464,340 @@ a-scene {
 #rotate-note {
     display: none;
 }
+    
+/* Көріністерді ауыстыру */
+
+#view-switch {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: 100%;
+    gap: 5px;
+    padding: 3px;
+    background: #080f1b;
+    border-radius: 10px;
+}
+
+.view-btn {
+    background: transparent;
+    color: #94a3b8;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    padding: 8px 4px;
+    font-size: 11px;
+    font-weight: 600;
+    min-height: 36px;
+}
+
+.view-btn.active {
+    background: #164e63;
+    border-color: #67e8f9;
+    color: #ffffff;
+}
+
+
+/* Жүргізуші режимі */
+
+#driver-view {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    overflow: hidden;
+    background: #111827;
+    pointer-events: none;
+}
+
+#driver-view.active {
+    display: block;
+}
+
+#driver-title {
+    position: absolute;
+    top: 85px;
+    left: 50%;
+    transform: translateX(-50%);
+    color: white;
+    background: rgba(15, 23, 42, 0.85);
+    padding: 8px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    white-space: nowrap;
+    z-index: 5;
+}
+
+
+/* Алдыңғы әйнек */
+
+#windshield {
+    position: absolute;
+    top: 15%;
+    left: 8%;
+    width: 84%;
+    height: 38%;
+    overflow: hidden;
+
+    border: 12px solid #26313c;
+    border-radius: 25px 25px 12px 12px;
+
+    background: #b6d6e7;
+}
+
+#driver-sky {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        #79b7e0,
+        #e0f2fe 65%,
+        #9ca3af 65%
+    );
+}
+
+
+/* Жол */
+
+#driver-road {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 65%;
+
+    background: #4b5563;
+
+    clip-path: polygon(
+        44% 0,
+        56% 0,
+        100% 100%,
+        0 100%
+    );
+}
+
+.road-line {
+    position: absolute;
+    top: 0;
+    left: 49%;
+    width: 2%;
+    height: 100%;
+
+    background: repeating-linear-gradient(
+        to bottom,
+        #ffffff 0px,
+        #ffffff 15px,
+        transparent 15px,
+        transparent 28px
+    );
+}
+
+
+/* Жаяу жүргінші */
+
+#driver-person {
+    display: none;
+    position: absolute;
+    left: 50%;
+    bottom: 25%;
+    width: 24px;
+    height: 65px;
+    transform: translateX(-50%);
+    z-index: 3;
+}
+
+.person-head {
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    background: #d6a37c;
+    margin: 0 auto;
+}
+
+.person-body {
+    width: 20px;
+    height: 28px;
+    background: #0891b2;
+    border-radius: 5px;
+    margin: 2px auto;
+}
+
+.person-legs {
+    width: 17px;
+    height: 22px;
+    margin: auto;
+    border-left: 6px solid #1e293b;
+    border-right: 6px solid #1e293b;
+}
+
+
+/* Бүйірлік айналар */
+
+.driver-mirror {
+    position: absolute;
+    top: 27%;
+    width: 14%;
+    height: 18%;
+
+    border: 5px solid #111827;
+    border-radius: 12px;
+
+    background: linear-gradient(
+        #9ac5dd 40%,
+        #64748b 40%
+    );
+
+    box-shadow: 0 5px 12px #0008;
+    overflow: hidden;
+}
+
+#left-mirror {
+    left: 1%;
+}
+
+#right-mirror {
+    right: 1%;
+}
+
+.driver-mirror span {
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    text-align: center;
+    background: #111827;
+    color: white;
+    font-size: 9px;
+    padding: 4px 0;
+}
+
+#left-mirror-person,
+#right-mirror-person {
+    display: none;
+    position: absolute;
+    top: 45%;
+    left: 40%;
+    color: #22c55e;
+    font-size: 25px;
+}
+
+
+/* Кабинаның басқару тақтасы */
+
+#dashboard {
+    position: absolute;
+    top: 52%;
+    left: 0;
+    width: 100%;
+    height: 18%;
+
+    background: linear-gradient(
+        #374151,
+        #111827
+    );
+
+    border-top: 6px solid #475569;
+    border-radius: 25px 25px 0 0;
+}
+
+
+/* Руль */
+
+#steering-wheel {
+    position: absolute;
+    top: 5px;
+    left: 20%;
+    width: 100px;
+    height: 100px;
+
+    border: 13px solid #090d13;
+    border-radius: 50%;
+
+    box-shadow:
+        0 5px 10px #0008,
+        inset 0 0 8px #0008;
+}
+
+.wheel-center {
+    position: absolute;
+    top: 30%;
+    left: 15%;
+    width: 70%;
+    height: 40%;
+    background: #1f2937;
+    border-radius: 12px;
+}
+
+
+/* Спидометр */
+
+#speedometer {
+    position: absolute;
+    top: 12px;
+    left: 6%;
+
+    width: 50px;
+    height: 50px;
+
+    background: #080f1b;
+    border: 2px solid #64748b;
+    border-radius: 50%;
+
+    color: white;
+    text-align: center;
+    padding-top: 5px;
+}
+
+#speedometer strong {
+    display: block;
+    font-size: 19px;
+}
+
+#speedometer small {
+    font-size: 8px;
+}
+
+
+/* Ақпараттық дисплей */
+
+#dashboard-info {
+    position: absolute;
+    right: 6%;
+    top: 15px;
+
+    background: #080f1b;
+    border: 1px solid #475569;
+    border-radius: 8px;
+
+    padding: 10px;
+    color: #67e8f9;
+}
+
+#dashboard-info span {
+    display: block;
+    font-size: 9px;
+}
+
+#dashboard-info strong {
+    font-size: 12px;
+}
+
+
+/* Жүргізуші режимінің нәтижесі */
+
+#driver-result {
+    position: absolute;
+    top: 11%;
+    left: 50%;
+    transform: translateX(-50%);
+
+    width: 85%;
+    padding: 8px;
+
+    background: rgba(15, 23, 42, 0.9);
+    color: white;
+
+    border-radius: 10px;
+    text-align: center;
+    font-size: 12px;
+    z-index: 10;
+}
+
     </style>
 </head>
 
@@ -482,6 +816,18 @@ a-scene {
 
 
 <div id="ui-container">
+
+  <div id="view-switch">
+
+    <button id="ar-view-btn" class="view-btn active">
+        AR көрінісі
+    </button>
+
+    <button id="driver-view-btn" class="view-btn">
+        Жүргізуші көрінісі
+    </button>
+
+</div>
   
         <div id="status-box" aria-live="polite">
             Мүсіншені қою үшін төменнен нүктені таңдаңыз
@@ -564,6 +910,61 @@ a-scene {
     </div>
 
 
+<div id="driver-view">
+
+    <div id="driver-title">
+        Жүргізушінің көзқарасы
+    </div>
+
+    <div id="windshield">
+
+        <div id="driver-sky"></div>
+
+        <div id="driver-road">
+            <div class="road-line"></div>
+        </div>
+
+        <div id="driver-person">
+            <div class="person-head"></div>
+            <div class="person-body"></div>
+            <div class="person-legs"></div>
+        </div>
+
+    </div>
+
+    <div id="left-mirror" class="driver-mirror">
+        <span>Сол айна</span>
+        <div id="left-mirror-person">●</div>
+    </div>
+
+    <div id="right-mirror" class="driver-mirror">
+        <span>Оң айна</span>
+        <div id="right-mirror-person">●</div>
+    </div>
+
+    <div id="dashboard">
+
+        <div id="speedometer">
+            <strong>0</strong>
+            <small>км/сағ</small>
+        </div>
+
+        <div id="steering-wheel">
+            <div class="wheel-center"></div>
+        </div>
+
+        <div id="dashboard-info">
+            <span>ROAD SAFETY</span>
+            <strong>Оқу режимі</strong>
+        </div>
+
+    </div>
+
+    <div id="driver-result">
+        Жаяу жүргіншінің орнын таңдаңыз
+    </div>
+
+</div>
 
     <a-scene
         mindar-image="imageTargetSrc: ./targets.mind;"
@@ -971,7 +1372,7 @@ a-scene {
     </a-scene>
 
 
-    <script src="./script.js?v=5"></script>
+    <script src="./script.js?v=6"></script>
 
 </body>
 </html>

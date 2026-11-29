@@ -21,6 +21,23 @@ function initAR() {
     const pointCount = document.querySelector("#point-count");
     const legend = document.querySelector("#legend");
 
+    const arViewBtn = document.querySelector("#ar-view-btn");
+const driverViewBtn = document.querySelector("#driver-view-btn");
+
+const driverView = document.querySelector("#driver-view");
+const driverPerson = document.querySelector("#driver-person");
+
+const leftMirrorPerson =
+    document.querySelector("#left-mirror-person");
+
+const rightMirrorPerson =
+    document.querySelector("#right-mirror-person");
+
+const driverResult =
+    document.querySelector("#driver-result");
+
+let currentView = "ar";
+
 
 
     if (!uiContainer || !statusBox || !pedestrian ||
@@ -138,6 +155,88 @@ function initAR() {
     }
 
 
+function updateDriverView() {
+
+
+    driverPerson.style.display = "none";
+
+    leftMirrorPerson.style.display = "none";
+
+    rightMirrorPerson.style.display = "none";
+
+
+    if (selected === -1) {
+
+        driverResult.textContent =
+            "Жаяу жүргіншінің орнын таңдаңыз";
+
+        driverResult.style.color = "#ffffff";
+
+        return;
+    }
+
+
+    const spot = visualSpots[selected];
+
+    const isVisible =
+        spot.getAttribute("data-visible") === "true";
+
+
+
+    if (!isVisible) {
+
+        driverResult.textContent =
+            "Жаяу жүргінші көрінбейді";
+
+        driverResult.style.color = "#fca5a5";
+
+        driverResult.style.background = "#35212d";
+
+        return;
+
+    }
+
+
+
+    if (selected === 3) {
+
+        leftMirrorPerson.style.display = "block";
+
+        driverResult.textContent =
+            "Жаяу жүргінші сол жақ айнадан көрінеді";
+
+    }
+
+
+
+    else if (selected === 4) {
+
+        driverPerson.style.display = "block";
+
+        driverPerson.style.left = "38%";
+
+        driverResult.textContent =
+            "Жаяу жүргінші алдыңғы әйнектен көрінеді";
+
+    }
+
+
+
+    else if (selected === 5) {
+
+        rightMirrorPerson.style.display = "block";
+
+        driverResult.textContent =
+            "Жаяу жүргінші оң жақ айнадан көрінеді";
+
+    }
+
+
+    driverResult.style.color = "#bbf7d0";
+
+    driverResult.style.background = "#15352e";
+
+}
 
     function selectPoint(index) {
         const spot = visualSpots[index];
@@ -219,8 +318,8 @@ function initAR() {
         hintRow.style.display = "flex";
         setHintOpen(false);
         paintSpots();
+        updateDriverView();
         console.log("Таңдалған нүкте:", index + 1);
-
     }
 
 
@@ -237,6 +336,66 @@ function initAR() {
         });
 
     }
+
+function switchView(view) {
+    currentView = view;
+    const isDriver = view === "driver";
+
+
+    driverView.classList.toggle(
+        "active",
+        isDriver
+    );
+
+
+    arViewBtn.classList.toggle(
+        "active",
+        !isDriver
+    );
+
+    driverViewBtn.classList.toggle(
+        "active",
+        isDriver
+    );
+
+
+    toggleBtn.style.display = isDriver
+        ? "none"
+        : "block";
+
+
+    if (legend) {
+
+        legend.classList.toggle(
+            "on",
+            !isDriver && showBlindSpots
+        );
+
+    }
+
+
+    if (isDriver) {
+
+        updateDriverView();
+
+    }
+
+}
+
+
+bindButton(arViewBtn, () => {
+
+    switchView("ar");
+
+});
+
+
+bindButton(driverViewBtn, () => {
+
+    switchView("driver");
+
+});
+
 
 
 
@@ -316,6 +475,7 @@ function initAR() {
 
 
 document.addEventListener("touchstart", (event) => {
+   if (currentView === "driver") return;
 
     if (uiContainer.contains(event.target)) return;
 
@@ -331,6 +491,8 @@ document.addEventListener("touchstart", (event) => {
 
 
 document.addEventListener("touchmove", (event) => {
+
+   if (currentView === "driver") return;
 
     if (!isDragging) return;
 
