@@ -1,5 +1,4 @@
-document.addEventListener("DOMContentLoaded", () => {
-
+function initAR() {
 
     const pointBtns = document.querySelectorAll(".point-btn");
     const visualSpots = document.querySelectorAll(".visual-spot");
@@ -24,60 +23,67 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
 
+    if (!uiContainer || !statusBox || !pedestrian ||
+        !toggleBtn || !modelGroup || !blindspotZones ||
+        !hintRow || !hintToggleBtn || !hintBox ||
+        visualSpots.length !== 6 || pointBtns.length !== 6) {
+
+        console.error("Қажетті HTML элементтері табылмады");
+        return;
+
+    }
+
+
+
     const spotExplanations = {
-
-        0: "Биік кабина мен алдыңғы әйнектің төменгі шегіне байланысты жүргізуші дәл алдындағы жаяу жүргіншіні байқамай қалуы мүмкін. Көліктің алдынан тым жақын өтпеңіз.",
-
-        1: "Оң жақтағы соқыр аймақ ең қауіптілердің бірі: бүйірлік айналардағы бұрыштар мен кузовтың кесірінен жақын тұрған адам көрінбей қалуы ықтимал.",
-
-        2: "Жүк көлігінің артында артқы шолу шектеулі немесе мүлдем болмайды. Көлік артқа жүргенде бұл аймақта тұру өте қауіпті.",
-
-        3: "Бұл оқу моделінде жаяу жүргінші жүргізушінің сол жақ бүйірлік айнасынан көрінеді. Дегенмен нақты жағдайда қауіпсіз қашықтық сақтау қажет.",
-
-        4: "Бұл оқу моделінде жаяу жүргінші көліктен белгілі бір қашықтықта орналасқандықтан, жүргізушінің алдыңғы әйнегінен көрінеді.",
-
-        5: "Бұл оқу моделінде оң жақтағы алыс бұрышта орналасқан адам жүргізушінің көру аймағына кіреді. Нақты жағдайда айналар мен көлік өлшемдері нәтижеге әсер етеді."
-
+        0: "Биік кабинаға байланысты жүргізуші көліктің дәл алдында орналасқан жаяу жүргіншіні байқамай қалуы мүмкін.",
+        1: "Оң жақтағы соқыр аймақ бүйірлік айналардың шектеулі көру бұрышына байланысты пайда болады.",
+        2: "Жүк көлігінің артқы жағында жүргізушінің көру мүмкіндігі шектеулі.",
+        3: "Бұл оқу моделінде жаяу жүргінші жүргізушінің сол жақ айнасынан көрінеді.",
+        4: "Бұл оқу моделінде жаяу жүргінші алдыңғы әйнектің көру аймағында орналасқан.",
+        5: "Бұл оқу моделінде жаяу жүргінші оң жақ айнаның көру аймағына кіреді."
     };
 
 
-
-    let showBlindSpots = false;
     let selected = -1;
-    let currentExplanation = "";
+    let showBlindSpots = false;
     let isHintOpen = false;
-
-
+    let currentExplanation = "";
 
     let isDragging = false;
     let startX = 0;
     let currentRotationY = 0;
-    const rotationSpeed = 0.45;
 
 
 
-    target.addEventListener("targetFound", () => {
-        tracking.textContent = "● Маркер табылды";
-        tracking.style.color = "#86efac";
+    if (target && tracking) {
 
-    });
+        target.addEventListener("targetFound", () => {
 
+            tracking.textContent = "Маркер табылды";
+            tracking.style.color = "#86efac";
 
+        });
 
-    target.addEventListener("targetLost", () => {
-        tracking.textContent = "Маркер ізделуде";
-        tracking.style.color = "#67e8f9";
+        target.addEventListener("targetLost", () => {
 
-    });
+            tracking.textContent = "Маркер ізделуде";
+            tracking.style.color = "#67e8f9";
+
+        });
+
+    }
 
 
 
     function paintSpots() {
+
         visualSpots.forEach((spot, index) => {
+
             const isVisible =
                 spot.getAttribute("data-visible") === "true";
-            let color;
 
+            let color = "#164e63";
 
             if (showBlindSpots) {
 
@@ -85,18 +91,16 @@ document.addEventListener("DOMContentLoaded", () => {
                     ? "#22c55e"
                     : "#ef4444";
 
-            } else {
-                color = index === selected
-                    ? "#0891b2"
-                    : "#164e63";
+            } else if (index === selected) {
+
+                color = "#0891b2";
 
             }
 
-
             spot.setAttribute("color", color);
 
-
             const ring = spot.querySelector("a-ring");
+
             if (ring) {
 
                 ring.setAttribute(
@@ -115,14 +119,15 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
     function setHintOpen(open) {
+
         isHintOpen = open;
+
         hintBox.style.display =
             open ? "block" : "none";
 
-        hintToggleBtn.textContent =
-            open
-                ? "Түсіндірмені жабу"
-                : "Түсіндірмені ашу";
+        hintToggleBtn.textContent = open
+            ? "Түсіндірмені жабу"
+            : "Түсіндірмені ашу";
 
         hintToggleBtn.setAttribute(
             "aria-expanded",
@@ -132,7 +137,120 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
 
-    hintToggleBtn.addEventListener("click", () => {
+
+    function selectPoint(index) {
+        const spot = visualSpots[index];
+        if (!spot) return;
+        selected = index;
+
+
+
+        pointBtns.forEach((button, i) => {
+            button.classList.toggle(
+                "active",
+                i === index
+            );
+
+            button.setAttribute(
+                "aria-pressed",
+                String(i === index)
+            );
+
+        });
+
+
+
+        if (pointCount) {
+            pointCount.textContent =
+                `${String(index + 1).padStart(2, "0")} / 06`;
+        }
+
+
+        const pos = spot.getAttribute("position");
+        const isVisible =
+            spot.getAttribute("data-visible") === "true";
+
+        const spotName =
+            spot.getAttribute("data-name");
+
+
+
+        pedestrian.setAttribute(
+            "position",
+            {
+                x: pos.x,
+                y: 0.01,
+                z: pos.z
+            }
+        );
+
+        pedestrian.setAttribute("visible", true);
+
+
+
+        if (isVisible) {
+            statusBox.textContent =
+                `✓ ${spotName}: Жүргізуші көреді`;
+
+            statusBox.dataset.state = "visible";
+            statusBox.style.background = "#15352e";
+            statusBox.style.color = "#bbf7d0";
+            statusBox.style.borderColor = "#27896a";
+
+        } else {
+
+            statusBox.textContent =
+                `⚠ ${spotName}: Жүргізуші көрмейді`;
+
+            statusBox.dataset.state = "hidden";
+
+            statusBox.style.background = "#35212d";
+            statusBox.style.color = "#fecaca";
+            statusBox.style.borderColor = "#a94b59";
+
+        }
+
+
+
+        currentExplanation =
+            spotExplanations[index] || "";
+        hintBox.textContent = currentExplanation;
+        hintRow.style.display = "flex";
+        setHintOpen(false);
+        paintSpots();
+        console.log("Таңдалған нүкте:", index + 1);
+
+    }
+
+
+
+    function bindButton(button, action) {
+        if (!button) return;
+        button.type = "button";
+        button.style.pointerEvents = "auto";
+        button.addEventListener("click", (event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            action();
+
+        });
+
+    }
+
+
+
+    pointBtns.forEach((button) => {
+        bindButton(button, () => {
+            const index = Number(button.dataset.index);
+            selectPoint(index);
+
+        });
+
+    });
+
+
+
+    bindButton(hintToggleBtn, () => {
         if (!currentExplanation) return;
         hintBox.textContent = currentExplanation;
         setHintOpen(!isHintOpen);
@@ -141,175 +259,129 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
 
-    pointBtns.forEach((btn) => {
-        btn.addEventListener("click", () => {
-            const index = Number(
-                btn.getAttribute("data-index")
-            );
-            const targetSpot = visualSpots[index];
-            if (!targetSpot) return;
-            selected = index;
-
-
-
-            pointBtns.forEach((button, i) => {
-                button.classList.toggle(
-                    "active",
-                    i === selected
-                );
-                button.setAttribute(
-                    "aria-pressed",
-                    String(i === selected)
-                );
-
-            });
-
-
-
-            pointCount.textContent =
-                `${String(selected + 1).padStart(2, "0")} / 06`;
-
-
-            paintSpots();
-
-
-
-            const pos = targetSpot.getAttribute("position");
-            const isVisible =
-                targetSpot.getAttribute("data-visible") === "true";
-
-            const spotName =
-                targetSpot.getAttribute("data-name");
-
-
-            pedestrian.setAttribute(
-                "position",
-                `${pos.x} 0.01 ${pos.z}`
-            );
-
-            pedestrian.setAttribute(
-                "visible",
-                true
-            );
-
-
-
-            if (isVisible) {
-                statusBox.textContent =
-                    `✓ ${spotName}: Жүргізуші көреді`;
-                statusBox.dataset.state = "visible";
-
-            } else {
-
-
-                statusBox.textContent =
-                    `⚠ ${spotName}: Жүргізуші көрмейді`;
-                statusBox.dataset.state = "hidden";
-
-            }
-
-
-
-            currentExplanation =
-                spotExplanations[index] || "";
-
-            hintBox.textContent =
-                currentExplanation;
-
-            hintRow.style.display =
-                currentExplanation ? "flex" : "none";
-
-
-
-            setHintOpen(false);
-
-        });
-
-    });
-
-
-
-    toggleBtn.addEventListener("click", () => {
-
+    bindButton(toggleBtn, () => {
         showBlindSpots = !showBlindSpots;
-
-
+        blindspotZones.setAttribute(
+            "visible",
+            showBlindSpots
+        );
 
         toggleBtn.textContent = showBlindSpots
             ? "Соқыр аймақтарды жасыру"
             : "Соқыр аймақтарды көрсету";
 
+        toggleBtn.style.background = showBlindSpots
+            ? "#9f3445"
+            : "#0891b2";
 
         toggleBtn.setAttribute(
             "aria-pressed",
             String(showBlindSpots)
         );
 
+        if (legend) {
 
+            legend.classList.toggle(
+                "on",
+                showBlindSpots
+            );
 
-        legend.classList.toggle(
-            "on",
-            showBlindSpots
-        );
-
-
-
-        blindspotZones.setAttribute(
-            "visible",
-            showBlindSpots
-        );
+        }
 
         paintSpots();
+
+        console.log("Соқыр аймақтар:", showBlindSpots);
 
     });
 
 
 
-    document.addEventListener("touchstart", (e) => {
-        if (uiContainer.contains(e.target)) return;
-        if (e.touches.length === 1) {
-            isDragging = true;
-            startX = e.touches[0].clientX;
-        }
+    ["touchstart", "touchmove", "touchend",
+     "pointerdown", "pointerup"].forEach((eventName) => {
+
+        uiContainer.addEventListener(
+            eventName,
+            (event) => {
+
+                event.stopPropagation();
+
+            },
+            { passive: true }
+        );
+
+    });
+
+
+
+    document.addEventListener("touchstart", (event) => {
+
+        if (uiContainer.contains(event.target)) return;
+
+        if (event.touches.length !== 1) return;
+
+        isDragging = true;
+
+        startX = event.touches[0].clientX;
 
     }, { passive: true });
 
 
+    document.addEventListener("touchmove", (event) => {
 
-    document.addEventListener("touchmove", (e) => {
         if (!isDragging) return;
-        if (e.touches.length !== 1) return;
-        if (!modelGroup) return;
 
+        if (uiContainer.contains(event.target)) return;
 
-        const currentX = e.touches[0].clientX;
+        if (event.touches.length !== 1) return;
+
+        const currentX = event.touches[0].clientX;
+
         const deltaX = currentX - startX;
 
         startX = currentX;
 
-
-        currentRotationY +=
-            deltaX * rotationSpeed;
+        currentRotationY += deltaX * 0.45;
 
         modelGroup.setAttribute(
             "rotation",
-            `0 ${currentRotationY} 0`
+            {
+                x: 0,
+                y: currentRotationY,
+                z: 0
+            }
         );
 
     }, { passive: true });
 
 
     document.addEventListener("touchend", () => {
+
         isDragging = false;
-    });
+
+    }, { passive: true });
 
 
     document.addEventListener("touchcancel", () => {
+
         isDragging = false;
-    });
+
+    }, { passive: true });
+
 
 
     paintSpots();
-    console.log("Road Safety AR іске қосылды");
 
-});
+    console.log("Road Safety AR сәтті іске қосылды");
+
+}
+
+
+if (document.readyState === "loading") {
+
+    document.addEventListener("DOMContentLoaded", initAR);
+
+} else {
+
+    initAR();
+
+}
