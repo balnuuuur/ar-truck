@@ -20,6 +20,14 @@ function initAR() {
 
     const pointCount = document.querySelector("#point-count");
     const legend = document.querySelector("#legend");
+    const vehicleBtns = document.querySelectorAll(".vehicle-btn");
+  
+    const vehicleModel = document.querySelector("#truck");
+
+    const vehicleLoading = document.querySelector("#vehicle-loading");
+
+    let currentVehicle = "truck";
+    let vehicleBusy = false;
 
     const arViewBtn = document.querySelector("#ar-view-btn");
 const driverViewBtn = document.querySelector("#driver-view-btn");
@@ -60,6 +68,115 @@ let currentView = "ar";
         4: "Бұл оқу моделінде жаяу жүргінші алдыңғы әйнектің көру аймағында орналасқан.",
         5: "Бұл оқу моделінде жаяу жүргінші оң жақ айнаның көру аймағына кіреді."
     };
+
+
+const vehicles = {
+
+    truck: {
+        name: "Жүк көлігі",
+        src: "./truck.glb",
+        scale: 0.11,
+        rotation: "0 0 0",
+
+        points: [
+            [0, 0.55],
+            [0.22, 0.15],
+            [0, -0.55],
+            [-0.32, 0.05],
+            [-0.15, 0.65],
+            [0.45, -0.25]
+        ],
+
+        visibility: [
+            false, false, false,
+            true, true, true
+        ],
+
+        zones: [
+            [0, 0.44, 0.34, 0.24],
+            [0.21, 0.08, 0.26, 0.45],
+            [0, -0.52, 0.36, 0.28]
+        ]
+    },
+
+    bus: {
+        name: "Автобус",
+        src: "./bus.glb",
+        length: 0.85,
+        rotation: "0 0 0",
+
+        points: [
+            [0, 0.51],
+            [0.26, 0.12],
+            [0, -0.55],
+            [-0.32, 0.16],
+            [-0.15, 0.65],
+            [0.45, -0.18]
+        ],
+
+        visibility: [
+            false, false, false,
+            true, true, true
+        ],
+
+        zones: [
+            [0, 0.49, 0.32, 0.16],
+            [0.27, 0.02, 0.24, 0.60],
+            [0, -0.53, 0.36, 0.20]
+        ]
+    },
+
+    dump: {
+        name: "Самосвал",
+        src: "./dump_truck.glb",
+        length: 0.72,
+        rotation: "0 0 0",
+
+        points: [
+            [0, 0.48],
+            [0.35, 0.10],
+            [0, -0.48],
+            [-0.42, 0.05],
+            [-0.15, 0.65],
+            [0.55, -0.20]
+        ],
+
+        visibility: [
+            false, false, false,
+            false, true, false
+        ],
+
+        zones: [
+            [0, 0.49, 0.48, 0.26],
+            [0.43, 0, 0.38, 0.70],
+            [0, -0.49, 0.48, 0.28],
+            [-0.42, 0, 0.25, 0.45]
+        ]
+    }
+
+};
+
+const vehicleExplanations = {
+
+    bus: [
+        "Автобустың алдыңғы бөлігінде жүргізушіге көрінбейтін аймақ болуы мүмкін.",
+        "Автобустың ұзын корпусы оң жақтағы көру мүмкіндігін шектейді.",
+        "Автобустың артындағы адам тікелей көрінбейді.",
+        "Оқу моделінде бұл нүкте сол жақ айнадан көрінеді.",
+        "Оқу моделінде адам алдыңғы әйнектен көрінеді.",
+        "Оқу моделінде бұл нүкте оң жақ айнадан көрінеді."
+    ],
+
+    dump: [
+        "Биік кабина алдыңғы соқыр аймақты ұлғайтуы мүмкін.",
+        "Үлкен дөңгелектер мен биік корпус бүйірлік көріністі шектейді.",
+        "Самосвалдың жүк шанағы артқы көріністі шектейді.",
+        "Бұл шартты модельде сол жақ нүкте соқыр аймақта орналасқан.",
+        "Бұл шартты модельде алыстағы адам алдыңғы әйнектен көрінеді.",
+        "Бұл шартты модельде оң жақ бұрыш көрінбейтін аймаққа кіреді."
+    ]
+
+};
 
 
     let selected = -1;
@@ -313,7 +430,9 @@ function updateDriverView() {
 
 
         currentExplanation =
-            spotExplanations[index] || "";
+    vehicleExplanations[currentVehicle]?.[index]
+    || spotExplanations[index]
+    || "";
         hintBox.textContent = currentExplanation;
         hintRow.style.display = "flex";
         setHintOpen(false);
@@ -336,6 +455,312 @@ function updateDriverView() {
         });
 
     }
+
+
+function updateVehicleZones(config) {
+
+    blindspotZones.innerHTML = "";
+
+    config.zones.forEach(zone => {
+
+        const [x, z, width, height] = zone;
+
+        const plane = document.createElement("a-plane");
+
+        plane.setAttribute("position", {
+            x: x,
+            y: 0.005,
+            z: z
+        });
+
+        plane.setAttribute("rotation", "-90 0 0");
+
+        plane.setAttribute("width", width);
+        plane.setAttribute("height", height);
+
+        plane.setAttribute("material", {
+            color: "#ef4444",
+            opacity: 0.48,
+            transparent: true,
+            shader: "flat",
+            depthWrite: false
+        });
+
+        blindspotZones.appendChild(plane);
+
+    });
+
+    blindspotZones.setAttribute(
+        "visible",
+        showBlindSpots
+    );
+
+}
+
+
+function normalizeVehicle(config) {
+
+    const THREE = AFRAME.THREE;
+
+    const mesh = vehicleModel.getObject3D("mesh");
+
+    if (!mesh) return;
+
+    vehicleModel.setAttribute("scale", "1 1 1");
+    vehicleModel.setAttribute("position", "0 0 0");
+
+    mesh.updateMatrixWorld(true);
+
+    const inverse = new THREE.Matrix4()
+        .copy(vehicleModel.object3D.matrixWorld)
+        .invert();
+
+    const box = new THREE.Box3();
+
+    mesh.traverse(child => {
+
+        if (!child.isMesh) return;
+
+        child.geometry.computeBoundingBox();
+
+        const matrix = new THREE.Matrix4()
+            .multiplyMatrices(inverse, child.matrixWorld);
+
+        const bounds = child.geometry.boundingBox
+            .clone()
+            .applyMatrix4(matrix);
+
+        box.union(bounds);
+
+    });
+
+    if (box.isEmpty()) return;
+
+    const size = box.getSize(new THREE.Vector3());
+    const center = box.getCenter(new THREE.Vector3());
+
+    const longest = Math.max(size.x, size.z);
+
+    if (longest <= 0) return;
+
+    const scale = config.length / longest;
+
+    vehicleModel.setAttribute("scale", {
+        x: scale,
+        y: scale,
+        z: scale
+    });
+
+    vehicleModel.setAttribute("position", {
+        x: -center.x * scale,
+        y: -box.min.y * scale,
+        z: -center.z * scale
+    });
+
+}
+
+
+
+function applyVehicle(type) {
+
+    const config = vehicles[type];
+
+    currentVehicle = type;
+
+    visualSpots.forEach((spot, index) => {
+
+        const [x, z] = config.points[index];
+
+        spot.setAttribute("position", {
+            x: x,
+            y: 0.01,
+            z: z
+        });
+
+        spot.setAttribute(
+            "data-visible",
+            String(config.visibility[index])
+        );
+
+    });
+
+    updateVehicleZones(config);
+
+    vehicleBtns.forEach(button => {
+
+        const active =
+            button.dataset.vehicle === type;
+
+        button.classList.toggle("active", active);
+
+        button.setAttribute(
+            "aria-pressed",
+            String(active)
+        );
+
+    });
+
+    if (selected !== -1) {
+
+        selectPoint(selected);
+
+    } else {
+
+        paintSpots();
+
+    }
+
+    vehicleModel.setAttribute("visible", true);
+
+    vehicleLoading.textContent = "";
+
+    vehicleBusy = false;
+
+    vehicleBtns.forEach(button => {
+        button.disabled = false;
+    });
+
+}
+
+function switchVehicle(type) {
+
+    if (!vehicles[type]) return;
+
+    if (vehicleBusy) return;
+
+    if (type === currentVehicle) return;
+
+    const config = vehicles[type];
+
+    const previousVehicle = currentVehicle;
+
+    vehicleBusy = true;
+
+    vehicleBtns.forEach(button => {
+        button.disabled = true;
+    });
+
+    vehicleLoading.textContent =
+        config.name + " жүктелуде...";
+
+    vehicleModel.setAttribute("visible", false);
+
+    function onLoaded() {
+
+        vehicleModel.removeEventListener(
+            "model-error", onError
+        );
+
+        if (type === "truck") {
+
+            vehicleModel.setAttribute(
+                "scale", "0.11 0.11 0.11"
+            );
+
+            vehicleModel.setAttribute(
+                "position", "0 0 0"
+            );
+
+        } else {
+
+            normalizeVehicle(config);
+
+        }
+
+        applyVehicle(type);
+
+    }
+
+    function onError() {
+
+        vehicleModel.removeEventListener(
+            "model-loaded", onLoaded
+        );
+
+        vehicleLoading.textContent =
+            "Модель жүктелмеді. GLB файлын тексеріңіз.";
+
+        vehicleBusy = false;
+
+        currentVehicle = previousVehicle;
+
+        vehicleBtns.forEach(button => {
+            button.disabled = false;
+        });
+
+        vehicleModel.setAttribute(
+            "rotation",
+            vehicles[previousVehicle].rotation
+        );
+
+        vehicleModel.addEventListener(
+            "model-loaded",
+            () => {
+
+                if (currentVehicle !== previousVehicle) return;
+
+                if (previousVehicle === "truck") {
+                    vehicleModel.setAttribute(
+                        "scale", "0.11 0.11 0.11"
+                    );
+                    vehicleModel.setAttribute(
+                        "position", "0 0 0"
+                    );
+                } else {
+                    normalizeVehicle(
+                        vehicles[previousVehicle]
+                    );
+                }
+
+                vehicleModel.setAttribute("visible", true);
+
+            },
+            { once: true }
+        );
+
+        vehicleModel.setAttribute(
+            "gltf-model",
+            vehicles[previousVehicle].src
+        );
+
+    }
+
+    vehicleModel.addEventListener(
+        "model-loaded",
+        onLoaded,
+        { once: true }
+    );
+
+    vehicleModel.addEventListener(
+        "model-error",
+        onError,
+        { once: true }
+    );
+
+    vehicleModel.setAttribute(
+        "rotation",
+        config.rotation
+    );
+
+    vehicleModel.setAttribute(
+        "gltf-model",
+        config.src
+    );
+
+}
+
+
+
+vehicleBtns.forEach(button => {
+
+    bindButton(button, () => {
+
+        switchVehicle(button.dataset.vehicle);
+
+    });
+
+});
+
 
 function switchView(view) {
     currentView = view;

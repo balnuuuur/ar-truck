@@ -465,7 +465,6 @@ a-scene {
     display: none;
 }
     
-/* Көріністерді ауыстыру */
 
 #view-switch {
     display: grid;
@@ -493,9 +492,6 @@ a-scene {
     border-color: #67e8f9;
     color: #ffffff;
 }
-
-
-/* Жүргізуші режимі */
 
 #driver-view {
     display: none;
@@ -525,9 +521,6 @@ a-scene {
     z-index: 5;
 }
 
-
-/* Алдыңғы әйнек */
-
 #windshield {
     position: absolute;
     top: 15%;
@@ -551,9 +544,6 @@ a-scene {
         #9ca3af 65%
     );
 }
-
-
-/* Жол */
 
 #driver-road {
     position: absolute;
@@ -587,9 +577,6 @@ a-scene {
         transparent 28px
     );
 }
-
-
-/* Жаяу жүргінші */
 
 #driver-person {
     display: none;
@@ -625,9 +612,6 @@ a-scene {
     border-left: 6px solid #1e293b;
     border-right: 6px solid #1e293b;
 }
-
-
-/* Бүйірлік айналар */
 
 .driver-mirror {
     position: absolute;
@@ -676,9 +660,6 @@ a-scene {
     font-size: 25px;
 }
 
-
-/* Кабинаның басқару тақтасы */
-
 #dashboard {
     position: absolute;
     top: 52%;
@@ -694,9 +675,6 @@ a-scene {
     border-top: 6px solid #475569;
     border-radius: 25px 25px 0 0;
 }
-
-
-/* Руль */
 
 #steering-wheel {
     position: absolute;
@@ -722,9 +700,6 @@ a-scene {
     background: #1f2937;
     border-radius: 12px;
 }
-
-
-/* Спидометр */
 
 #speedometer {
     position: absolute;
@@ -752,9 +727,6 @@ a-scene {
     font-size: 8px;
 }
 
-
-/* Ақпараттық дисплей */
-
 #dashboard-info {
     position: absolute;
     right: 6%;
@@ -778,8 +750,6 @@ a-scene {
 }
 
 
-/* Жүргізуші режимінің нәтижесі */
-
 #driver-result {
     position: absolute;
     top: 11%;
@@ -798,6 +768,44 @@ a-scene {
     z-index: 10;
 }
 
+#vehicle-switch {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+    width: 100%;
+    padding: 3px;
+    box-sizing: border-box;
+    background: #080f1b;
+    border-radius: 10px;
+}
+
+#ui-container .vehicle-btn {
+    background: #1e293b;
+    color: #94a3b8;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    min-height: 34px;
+    padding: 6px 3px;
+    font-size: 11px;
+    font-weight: 600;
+    transition: background 0.2s;
+}
+
+#ui-container .vehicle-btn.active {
+    background: #164e63;
+    color: #ffffff;
+    border-color: #67e8f9;
+}
+
+#vehicle-loading {
+    color: #67e8f9;
+    font-size: 11px;
+    text-align: center;
+}
+
+#vehicle-loading:empty {
+    display: none;
+}
     </style>
 </head>
 
@@ -816,6 +824,27 @@ a-scene {
 
 
 <div id="ui-container">
+
+  <div id="vehicle-switch">
+
+    <button class="vehicle-btn active"
+            data-vehicle="truck">
+        Жүк көлігі
+    </button>
+
+    <button class="vehicle-btn"
+            data-vehicle="bus">
+        Автобус
+    </button>
+
+    <button class="vehicle-btn"
+            data-vehicle="dump">
+        Самосвал
+    </button>
+
+</div>
+
+<div id="vehicle-loading" aria-live="polite"></div>
 
   <div id="view-switch">
 
@@ -1372,7 +1401,7 @@ a-scene {
     </a-scene>
 
 
-    <script src="./script.js?v=6"></script>
+    <script src="./script.js?v=7"></script>
 
 </body>
 </html>
