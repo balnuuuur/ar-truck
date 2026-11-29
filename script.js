@@ -52,9 +52,10 @@ function initAR() {
 
     let isDragging = false;
     let startX = 0;
+    let startY = 0;
+    let currentRotationX = 0;
     let currentRotationY = 0;
-
-
+    const rotationSpeed = 0.45;
 
     if (target && tracking) {
 
@@ -313,59 +314,75 @@ function initAR() {
 
 
 
-    document.addEventListener("touchstart", (event) => {
 
-        if (uiContainer.contains(event.target)) return;
+document.addEventListener("touchstart", (event) => {
 
-        if (event.touches.length !== 1) return;
+    if (uiContainer.contains(event.target)) return;
 
-        isDragging = true;
+    if (event.touches.length !== 1) return;
 
-        startX = event.touches[0].clientX;
+    isDragging = true;
 
-    }, { passive: true });
+    startX = event.touches[0].clientX;
+    startY = event.touches[0].clientY;
 
-
-    document.addEventListener("touchmove", (event) => {
-
-        if (!isDragging) return;
-
-        if (uiContainer.contains(event.target)) return;
-
-        if (event.touches.length !== 1) return;
-
-        const currentX = event.touches[0].clientX;
-
-        const deltaX = currentX - startX;
-
-        startX = currentX;
-
-        currentRotationY += deltaX * 0.45;
-
-        modelGroup.setAttribute(
-            "rotation",
-            {
-                x: 0,
-                y: currentRotationY,
-                z: 0
-            }
-        );
-
-    }, { passive: true });
+}, { passive: true });
 
 
-    document.addEventListener("touchend", () => {
 
-        isDragging = false;
+document.addEventListener("touchmove", (event) => {
 
-    }, { passive: true });
+    if (!isDragging) return;
+
+    if (uiContainer.contains(event.target)) return;
+
+    if (event.touches.length !== 1) return;
+
+    const currentX = event.touches[0].clientX;
+    const currentY = event.touches[0].clientY;
+
+    const deltaX = currentX - startX;
+    const deltaY = currentY - startY;
+
+    startX = currentX;
+    startY = currentY;
 
 
-    document.addEventListener("touchcancel", () => {
 
-        isDragging = false;
+    currentRotationY += deltaX * rotationSpeed;
 
-    }, { passive: true });
+    currentRotationX += deltaY * rotationSpeed;
+
+    currentRotationX = Math.max(
+        -85,
+        Math.min(85, currentRotationX)
+    );
+
+
+
+    modelGroup.setAttribute("rotation", {
+        x: currentRotationX,
+        y: currentRotationY,
+        z: 0
+    });
+
+}, { passive: true });
+
+
+
+document.addEventListener("touchend", () => {
+
+    isDragging = false;
+
+}, { passive: true });
+
+
+
+document.addEventListener("touchcancel", () => {
+
+    isDragging = false;
+
+}, { passive: true });
 
 
 
