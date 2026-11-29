@@ -47,6 +47,48 @@ const driverResult =
 let currentView = "ar";
 
 
+const quizViewBtn = document.querySelector("#quiz-view-btn");
+const quizPanel = document.querySelector("#quiz-panel");
+
+const quizCounter = document.querySelector("#quiz-counter");
+const quizProgress = document.querySelector("#quiz-progress-fill");
+
+const quizContent = document.querySelector("#quiz-content");
+const quizLocation = document.querySelector("#quiz-location");
+
+const quizYes = document.querySelector("#quiz-yes");
+const quizNo = document.querySelector("#quiz-no");
+
+const quizFeedback = document.querySelector("#quiz-feedback");
+const quizExplanation = document.querySelector("#quiz-explanation");
+
+const quizNext = document.querySelector("#quiz-next");
+const quizScoreText = document.querySelector("#quiz-score");
+
+const quizResult = document.querySelector("#quiz-result");
+const quizFinalScore = document.querySelector("#quiz-final-score");
+const quizPercent = document.querySelector("#quiz-percent");
+
+const quizCorrectCount =
+    document.querySelector("#quiz-correct-count");
+
+const quizWrongCount =
+    document.querySelector("#quiz-wrong-count");
+
+const quizFinalMessage =
+    document.querySelector("#quiz-final-message");
+
+const quizRestart = document.querySelector("#quiz-restart");
+
+
+const QUIZ_TOTAL = 6;
+
+let quizQuestions = [];
+let quizIndex = 0;
+let quizScore = 0;
+let quizAnswered = false;
+let quizVehicle = "truck";
+
 
     if (!uiContainer || !statusBox || !pedestrian ||
         !toggleBtn || !modelGroup || !blindspotZones ||
@@ -457,6 +499,312 @@ function updateDriverView() {
     }
 
 
+function shuffleQuestions(array) {
+
+    const result = [...array];
+
+    for (let i = result.length - 1; i > 0; i--) {
+
+        const j = Math.floor(Math.random() * (i + 1));
+
+        [result[i], result[j]] =
+            [result[j], result[i]];
+
+    }
+
+    return result;
+
+}
+
+
+function startQuiz() {
+
+    if (vehicleBusy) return;
+
+    quizVehicle = currentVehicle;
+
+    quizQuestions = shuffleQuestions(
+        [0, 1, 2, 3, 4, 5]
+    );
+
+    quizIndex = 0;
+    quizScore = 0;
+    quizAnswered = false;
+
+    vehicleBtns.forEach(button => {
+
+        button.disabled = true;
+
+    });
+
+    showBlindSpots = false;
+
+    blindspotZones.setAttribute("visible", false);
+
+    toggleBtn.textContent =
+        "Соқыр аймақтарды көрсету";
+
+    toggleBtn.style.background = "#0891b2";
+
+    toggleBtn.setAttribute("aria-pressed", "false");
+
+    if (legend) {
+
+        legend.classList.remove("on");
+
+    }
+
+    quizContent.style.display = "flex";
+    quizResult.style.display = "none";
+
+    showQuizQuestion();
+
+}
+
+
+function showQuizQuestion() {
+
+    quizAnswered = false;
+
+    const pointIndex = quizQuestions[quizIndex];
+
+    const spot = visualSpots[pointIndex];
+
+    const pos = spot.getAttribute("position");
+
+    selected = pointIndex;
+
+    pedestrian.setAttribute("position", {
+
+        x: pos.x,
+        y: 0.01,
+        z: pos.z
+
+    });
+
+    pedestrian.setAttribute("visible", true);
+
+    paintSpots();
+
+    quizCounter.textContent =
+        `${String(quizIndex + 1).padStart(2, "0")} / 06`;
+
+    quizProgress.style.width =
+        `${quizIndex / QUIZ_TOTAL * 100}%`;
+
+    quizLocation.textContent =
+        "Орналасқан жері: " +
+        spot.getAttribute("data-name");
+
+    quizYes.disabled = false;
+    quizNo.disabled = false;
+
+    quizYes.classList.remove(
+        "correct-answer",
+        "wrong-answer"
+    );
+
+    quizNo.classList.remove(
+        "correct-answer",
+        "wrong-answer"
+    );
+
+    quizFeedback.style.display = "none";
+    quizExplanation.style.display = "none";
+    quizNext.style.display = "none";
+
+    quizScoreText.textContent =
+        `Ұпай: ${quizScore}`;
+
+}
+
+
+function checkQuizAnswer(answer) {
+
+    if (quizAnswered) return;
+
+    quizAnswered = true;
+
+    const pointIndex = quizQuestions[quizIndex];
+
+    const spot = visualSpots[pointIndex];
+
+    const correctAnswer =
+        spot.getAttribute("data-visible") === "true";
+
+    const isCorrect = answer === correctAnswer;
+
+    quizYes.disabled = true;
+    quizNo.disabled = true;
+
+    quizFeedback.style.display = "block";
+
+    if (isCorrect) {
+
+        quizScore++;
+
+        quizFeedback.textContent =
+            "✓ Дұрыс жауап!";
+
+        quizFeedback.style.background = "#15352e";
+        quizFeedback.style.color = "#86efac";
+
+    } else {
+
+        quizFeedback.textContent =
+            "✕ Қате жауап!";
+
+        quizFeedback.style.background = "#35212d";
+        quizFeedback.style.color = "#fca5a5";
+
+    }
+
+    const correctButton =
+        correctAnswer ? quizYes : quizNo;
+
+    correctButton.classList.add("correct-answer");
+
+    if (!isCorrect) {
+
+        const wrongButton =
+            answer ? quizYes : quizNo;
+
+        wrongButton.classList.add("wrong-answer");
+
+    }
+
+    spot.setAttribute(
+        "color",
+        correctAnswer ? "#22c55e" : "#ef4444"
+    );
+
+    quizExplanation.textContent =
+
+        vehicleExplanations[quizVehicle]?.[pointIndex]
+
+        || spotExplanations[pointIndex]
+
+        || "";
+
+    quizExplanation.style.display = "block";
+
+    quizScoreText.textContent =
+        `Ұпай: ${quizScore}`;
+
+    quizProgress.style.width =
+        `${(quizIndex + 1) / QUIZ_TOTAL * 100}%`;
+
+    quizNext.style.display = "block";
+
+    quizNext.textContent =
+        quizIndex === QUIZ_TOTAL - 1
+
+        ? "Қорытынды нәтижені көру"
+
+        : "Келесі сұрақ →";
+
+}
+
+function nextQuizQuestion() {
+
+    if (!quizAnswered) return;
+
+    quizIndex++;
+
+    if (quizIndex >= QUIZ_TOTAL) {
+
+        finishQuiz();
+
+    } else {
+
+        showQuizQuestion();
+
+    }
+
+}
+
+function finishQuiz() {
+
+    quizContent.style.display = "none";
+
+    quizResult.style.display = "flex";
+
+    quizProgress.style.width = "100%";
+
+    quizCounter.textContent = "06 / 06";
+
+    const percent = Math.round(
+        quizScore / QUIZ_TOTAL * 100
+    );
+
+    quizFinalScore.textContent =
+        `${quizScore} / ${QUIZ_TOTAL}`;
+
+    quizPercent.textContent =
+        `${percent}%`;
+
+    quizCorrectCount.textContent =
+        `Дұрыс жауаптар: ${quizScore}`;
+
+    quizWrongCount.textContent =
+        `Қате жауаптар: ${QUIZ_TOTAL - quizScore}`;
+
+    if (quizScore === 6) {
+
+        quizFinalMessage.textContent =
+            "Керемет! Барлық сұраққа дұрыс жауап бердіңіз.";
+
+    } else if (quizScore >= 4) {
+
+        quizFinalMessage.textContent =
+            "Жақсы нәтиже! Соқыр аймақтар туралы біліміңізді жетілдіре беріңіз.";
+
+    } else {
+
+        quizFinalMessage.textContent =
+            "Соқыр аймақтарды AR режимінде қайта зерттеп, тестті қайталап көріңіз.";
+
+    }
+
+}
+
+
+bindButton(quizViewBtn, () => {
+
+    if (vehicleBusy) return;
+
+    if (currentView === "quiz") return;
+
+    switchView("quiz");
+
+});
+
+bindButton(quizYes, () => {
+
+    checkQuizAnswer(true);
+
+});
+
+bindButton(quizNo, () => {
+
+    checkQuizAnswer(false);
+
+});
+
+bindButton(quizNext, () => {
+
+    nextQuizQuestion();
+
+});
+
+bindButton(quizRestart, () => {
+
+    startQuiz();
+
+});
+
+
+
 function updateVehicleZones(config) {
 
     blindspotZones.innerHTML = "";
@@ -762,9 +1110,18 @@ vehicleBtns.forEach(button => {
 });
 
 
+
 function switchView(view) {
+
+    if (vehicleBusy) return;
+
+    const previousView = currentView;
+
     currentView = view;
+
     const isDriver = view === "driver";
+    const isQuiz = view === "quiz";
+    const isAR = view === "ar";
 
 
     driverView.classList.toggle(
@@ -772,10 +1129,20 @@ function switchView(view) {
         isDriver
     );
 
+    quizPanel.classList.toggle(
+        "active",
+        isQuiz
+    );
+
+    uiContainer.classList.toggle(
+        "quiz-mode",
+        isQuiz
+    );
+
 
     arViewBtn.classList.toggle(
         "active",
-        !isDriver
+        isAR
     );
 
     driverViewBtn.classList.toggle(
@@ -783,18 +1150,44 @@ function switchView(view) {
         isDriver
     );
 
+    quizViewBtn.classList.toggle(
+        "active",
+        isQuiz
+    );
 
-    toggleBtn.style.display = isDriver
-        ? "none"
-        : "block";
 
+    toggleBtn.style.display =
+        isAR ? "block" : "none";
 
     if (legend) {
 
         legend.classList.toggle(
             "on",
-            !isDriver && showBlindSpots
+            isAR && showBlindSpots
         );
+
+    }
+
+
+    if (isQuiz) {
+
+        startQuiz();
+
+        return;
+
+    }
+
+
+    vehicleBtns.forEach(button => {
+
+        button.disabled = false;
+
+    });
+
+
+    if (previousView === "quiz" && selected !== -1) {
+
+        selectPoint(selected);
 
     }
 
@@ -806,6 +1199,7 @@ function switchView(view) {
     }
 
 }
+
 
 
 bindButton(arViewBtn, () => {

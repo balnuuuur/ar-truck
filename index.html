@@ -806,6 +806,230 @@ a-scene {
 #vehicle-loading:empty {
     display: none;
 }
+
+#view-switch {
+    grid-template-columns: repeat(3, 1fr);
+}
+
+#view-switch .view-btn {
+    font-size: 10px;
+    padding: 7px 3px;
+    min-height: 36px;
+}
+
+#quiz-panel {
+    display: none;
+    width: 100%;
+    box-sizing: border-box;
+    flex-direction: column;
+    gap: 8px;
+}
+
+#quiz-panel.active {
+    display: flex;
+}
+
+#quiz-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: #e2e8f0;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+#quiz-counter {
+    color: #67e8f9;
+}
+
+#quiz-progress {
+    width: 100%;
+    height: 5px;
+    background: #334155;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+#quiz-progress-fill {
+    width: 0%;
+    height: 100%;
+    background: #22d3ee;
+    border-radius: 10px;
+    transition: width 0.3s ease;
+}
+
+#quiz-content {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+#quiz-location {
+    color: #94a3b8;
+    font-size: 11px;
+}
+
+#quiz-question {
+    color: #f1f5f9;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+#quiz-answers {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+}
+
+#quiz-answers button {
+    min-height: 44px;
+    padding: 8px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+#quiz-yes {
+    background: #15352e;
+    color: #86efac;
+    border: 1px solid #22c55e;
+}
+
+#quiz-no {
+    background: #35212d;
+    color: #fca5a5;
+    border: 1px solid #ef4444;
+}
+
+#quiz-answers button:disabled {
+    opacity: 0.45;
+}
+
+#quiz-answers button.correct-answer {
+    background: #166534;
+    border-color: #86efac;
+    color: #ffffff;
+    opacity: 1;
+}
+
+#quiz-answers button.wrong-answer {
+    background: #991b1b;
+    border-color: #fca5a5;
+    color: #ffffff;
+    opacity: 1;
+}
+
+#quiz-feedback {
+    display: none;
+    padding: 8px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+#quiz-explanation {
+    display: none;
+    background: #1e293b;
+    color: #cbd5e1;
+    padding: 8px;
+    border-radius: 8px;
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+#quiz-next,
+#quiz-restart {
+    display: none;
+    width: 100%;
+    min-height: 40px;
+    background: #0891b2;
+    border: none;
+    border-radius: 10px;
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+#quiz-score {
+    color: #94a3b8;
+    font-size: 11px;
+    text-align: right;
+}
+
+
+#quiz-result {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 10px;
+    text-align: center;
+}
+
+.quiz-trophy {
+    font-size: 34px;
+}
+
+#quiz-result h3 {
+    margin: 0;
+    color: #ffffff;
+    font-size: 16px;
+}
+
+#quiz-final-score {
+    color: #67e8f9;
+    font-size: 30px;
+    font-weight: 700;
+}
+
+#quiz-percent {
+    color: #ffffff;
+    font-size: 20px;
+    font-weight: 600;
+}
+
+#quiz-correct-count {
+    color: #86efac;
+    font-size: 12px;
+}
+
+#quiz-wrong-count {
+    color: #fca5a5;
+    font-size: 12px;
+}
+
+#quiz-final-message {
+    color: #cbd5e1;
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+#quiz-restart {
+    display: block;
+    margin-top: 5px;
+}
+
+#ui-container.quiz-mode {
+    max-height: 48vh;
+    overflow-y: auto;
+}
+
+#ui-container.quiz-mode #status-box,
+#ui-container.quiz-mode #hint-row,
+#ui-container.quiz-mode #hint-box,
+#ui-container.quiz-mode #points-grid,
+#ui-container.quiz-mode #point-count,
+#ui-container.quiz-mode .section-label,
+#ui-container.quiz-mode #toggle-blindspots,
+#ui-container.quiz-mode #legend,
+#ui-container.quiz-mode #rotate-note {
+    display: none !important;
+}
+
     </style>
 </head>
 
@@ -853,8 +1077,87 @@ a-scene {
     </button>
 
     <button id="driver-view-btn" class="view-btn">
-        Жүргізуші көрінісі
+        Жүргізуші
     </button>
+
+    <button id="quiz-view-btn" class="view-btn">
+        Тест режимі
+    </button>
+
+</div>
+
+
+<div id="quiz-panel">
+
+    <div id="quiz-header">
+
+        <span>Жол қауіпсіздігі тесті</span>
+
+        <span id="quiz-counter">01 / 06</span>
+
+    </div>
+
+    <div id="quiz-progress">
+
+        <div id="quiz-progress-fill"></div>
+
+    </div>
+
+    <div id="quiz-content">
+
+        <div id="quiz-location"></div>
+
+        <div id="quiz-question">
+            Жүргізуші жаяу жүргіншіні көре ала ма?
+        </div>
+
+        <div id="quiz-answers">
+
+            <button id="quiz-yes">
+                Көреді
+            </button>
+
+            <button id="quiz-no">
+                Көрмейді
+            </button>
+
+        </div>
+
+        <div id="quiz-feedback"></div>
+
+        <div id="quiz-explanation"></div>
+
+        <button id="quiz-next">
+            Келесі сұрақ →
+        </button>
+
+        <div id="quiz-score">
+            Ұпай: 0
+        </div>
+
+    </div>
+
+    <div id="quiz-result">
+
+        <div class="quiz-trophy">🏆</div>
+
+        <h3>Тест аяқталды!</h3>
+
+        <div id="quiz-final-score">0 / 6</div>
+
+        <div id="quiz-percent">0%</div>
+
+        <div id="quiz-correct-count"></div>
+
+        <div id="quiz-wrong-count"></div>
+
+        <div id="quiz-final-message"></div>
+
+        <button id="quiz-restart">
+            Қайта бастау
+        </button>
+
+    </div>
 
 </div>
   
@@ -1401,7 +1704,7 @@ a-scene {
     </a-scene>
 
 
-    <script src="./script.js?v=10"></script>
+    <script src="./script.js?v=11"></script>
 
 </body>
 </html>
