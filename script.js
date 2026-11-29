@@ -130,7 +130,7 @@ const vehicles = {
         name: "Самосвал",
         src: "./dump_truck.glb",
         length: 0.72,
-        rotation: "0 0 0",
+        rotation: "0 -90 0",
 
         points: [
             [0, 0.48],
