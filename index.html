@@ -1030,6 +1030,43 @@ a-scene {
     display: none !important;
 }
 
+#ar-actions {
+    display: grid;
+    grid-template-columns: 1fr 100px;
+    gap: 6px;
+    width: 100%;
+}
+
+#ar-actions #toggle-blindspots {
+    width: 100%;
+    margin: 0;
+    font-size: 12px;
+}
+
+#lock-model {
+    min-height: 42px;
+    padding: 8px;
+    background: #1e293b;
+    color: #e2e8f0;
+    border: 1px solid #475569;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    pointer-events: auto;
+    touch-action: manipulation;
+}
+
+#lock-model.locked {
+    background: #164e63;
+    border-color: #67e8f9;
+    color: #67e8f9;
+}
+
+#ui-container.quiz-mode #ar-actions {
+    display: none;
+}
+
     </style>
 </head>
 
@@ -1230,9 +1267,17 @@ a-scene {
         </div>
 
 
-        <button id="toggle-blindspots" aria-pressed="false">
-            Соқыр аймақтарды көрсету
-        </button>
+        <div id="ar-actions">
+
+    <button id="toggle-blindspots">
+        Соқыр аймақтарды көрсету
+    </button>
+
+    <button id="lock-model" aria-pressed="false">
+        Бекіту
+    </button>
+
+</div>
 
 
         <div id="rotate-note">
@@ -1299,7 +1344,10 @@ a-scene {
 </div>
 
     <a-scene
-        mindar-image="imageTargetSrc: ./targets.mind;"
+        mindar-image="imageTargetSrc: ./targets.mind; filterMinCF: 0.0001;
+filterBeta: 0.001;
+warmupTolerance: 5;
+missTolerance: 10;"
         color-space="sRGB"
         renderer="colorManagement: true; physicallyCorrectLights: true"
         vr-mode-ui="enabled: false"
@@ -1704,7 +1752,7 @@ a-scene {
     </a-scene>
 
 
-    <script src="./script.js?v=11"></script>
+    <script src="./script.js?v=12"></script>
 
 </body>
 </html>

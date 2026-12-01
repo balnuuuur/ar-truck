@@ -20,6 +20,14 @@ function initAR() {
 
     const pointCount = document.querySelector("#point-count");
     const legend = document.querySelector("#legend");
+    const lockBtn = document.querySelector("#lock-model");
+
+let isModelLocked = false;
+let isMarkerFound = false;
+
+let frozenAnchor = null;
+let originalParent = null;
+let originalLocalMatrix = null;
     const vehicleBtns = document.querySelectorAll(".vehicle-btn");
   
     const vehicleModel = document.querySelector("#truck");
@@ -232,24 +240,31 @@ const vehicleExplanations = {
     let currentRotationX = 0;
     let currentRotationY = 0;
     const rotationSpeed = 0.45;
+if (target && tracking) {
 
-    if (target && tracking) {
+    target.addEventListener("targetFound", () => {
 
-        target.addEventListener("targetFound", () => {
+        isMarkerFound = true;
 
-            tracking.textContent = "Маркер табылды";
-            tracking.style.color = "#86efac";
+        if (isModelLocked) return;
 
-        });
+        tracking.textContent = "Маркер табылды";
+        tracking.style.color = "#86efac";
 
-        target.addEventListener("targetLost", () => {
+    });
 
-            tracking.textContent = "Маркер ізделуде";
-            tracking.style.color = "#67e8f9";
+    target.addEventListener("targetLost", () => {
 
-        });
+        isMarkerFound = false;
 
-    }
+        if (isModelLocked) return;
+
+        tracking.textContent = "Маркер ізделуде";
+        tracking.style.color = "#67e8f9";
+
+    });
+
+}
 
 
 
@@ -497,6 +512,118 @@ function updateDriverView() {
         });
 
     }
+
+function lockModel() {
+
+    if (!isMarkerFound) {
+
+        tracking.textContent = "Алдымен маркерді табыңыз";
+        tracking.style.color = "#facc15";
+
+        return;
+
+    }
+
+    const THREE = AFRAME.THREE;
+
+    const scene = document.querySelector("a-scene");
+    const camera = scene.camera;
+    const model = modelGroup.object3D;
+
+    if (!camera || !model.parent) return;
+
+    scene.object3D.updateMatrixWorld(true);
+    camera.updateMatrixWorld(true);
+    model.updateMatrixWorld(true);
+
+    originalParent = model.parent;
+
+    model.updateMatrix();
+
+    originalLocalMatrix = model.matrix.clone();
+
+
+    frozenAnchor = new THREE.Group();
+
+    const parentMatrix =
+        originalParent.matrixWorld.clone();
+
+    const cameraInverse =
+        camera.matrixWorld.clone().invert();
+
+    const anchorMatrix =
+        cameraInverse.multiply(parentMatrix);
+
+    anchorMatrix.decompose(
+        frozenAnchor.position,
+        frozenAnchor.quaternion,
+        frozenAnchor.scale
+    );
+
+    camera.add(frozenAnchor);
+
+    frozenAnchor.add(model);
+
+    isModelLocked = true;
+
+    lockBtn.textContent = "Босату";
+    lockBtn.classList.add("locked");
+
+    lockBtn.setAttribute("aria-pressed", "true");
+
+    tracking.textContent = "Модель бекітілді";
+    tracking.style.color = "#67e8f9";
+
+}
+
+function unlockModel() {
+
+    if (!isModelLocked || !originalParent) return;
+
+    const model = modelGroup.object3D;
+
+    originalParent.add(model);
+
+    if (frozenAnchor && frozenAnchor.parent) {
+
+        frozenAnchor.parent.remove(frozenAnchor);
+
+    }
+
+    frozenAnchor = null;
+
+    isModelLocked = false;
+
+    lockBtn.textContent = "Бекіту";
+    lockBtn.classList.remove("locked");
+
+    lockBtn.setAttribute("aria-pressed", "false");
+
+    tracking.textContent = isMarkerFound
+        ? "Маркер табылды"
+        : "Маркер ізделуде";
+
+    tracking.style.color = isMarkerFound
+        ? "#86efac"
+        : "#67e8f9";
+
+}
+
+
+bindButton(lockBtn, () => {
+
+    if (isModelLocked) {
+
+        unlockModel();
+
+    } else {
+
+        lockModel();
+
+    }
+
+});
+
 
 
 function shuffleQuestions(array) {
