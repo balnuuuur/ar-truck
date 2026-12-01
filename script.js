@@ -1269,6 +1269,11 @@ function switchView(view) {
         "quiz-mode",
         isQuiz
     );
+    
+    uiContainer.classList.toggle(
+    "driver-mode",
+    isDriver
+);
 
 
     arViewBtn.classList.toggle(

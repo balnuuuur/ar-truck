@@ -1151,6 +1151,37 @@ body.model-locked .mindar-ui-overlay.mindar-ui-scanning {
 #ui-container.quiz-mode {
     max-height: 48dvh !important;
 }
+
+#ui-container.driver-mode #points-grid {
+    display: grid !important;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 5px;
+}
+
+#ui-container.driver-mode #point-count {
+    display: inline !important;
+}
+
+#ui-container.driver-mode .section-label {
+    display: flex !important;
+}
+
+#ui-container.driver-mode .point-btn {
+    min-height: 40px;
+    padding: 5px !important;
+    font-size: 11px !important;
+}
+
+#ui-container.driver-mode #ar-actions,
+#ui-container.driver-mode #rotate-note,
+#ui-container.driver-mode #legend {
+    display: none !important;
+}
+
+#ui-container.driver-mode {
+    max-height: 45dvh !important;
+    gap: 5px !important;
+}
     </style>
 </head>
 
@@ -1837,7 +1868,7 @@ missTolerance: 10;"
     </a-scene>
 
 
-    <script src="./script.js?v=14"></script>
+    <script src="./script.js?v=15"></script>
 
 </body>
 </html>
