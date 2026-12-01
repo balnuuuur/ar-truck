@@ -566,6 +566,8 @@ function lockModel() {
 
     isModelLocked = true;
 
+    document.body.classList.add("model-locked");
+
     lockBtn.textContent = "Босату";
     lockBtn.classList.add("locked");
 
@@ -593,6 +595,8 @@ function unlockModel() {
     frozenAnchor = null;
 
     isModelLocked = false;
+
+    document.body.classList.remove("model-locked");
 
     lockBtn.textContent = "Бекіту";
     lockBtn.classList.remove("locked");

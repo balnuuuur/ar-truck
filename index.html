@@ -1081,6 +1081,76 @@ a-scene canvas {
 #points-grid {
     gap: 6px;
 }
+body.model-locked .mindar-ui-scanning {
+    display: none !important;
+}
+
+body.model-locked .mindar-ui-overlay.mindar-ui-scanning {
+    display: none !important;
+}
+
+#points-grid {
+    display: none !important;
+}
+
+#point-count {
+    display: none !important;
+}
+
+#ui-container .section-label {
+    display: none !important;
+}
+
+#ui-container {
+    gap: 6px !important;
+    padding: 9px !important;
+    bottom: 10px !important;
+    max-height: 42dvh !important;
+    border-radius: 18px !important;
+}
+
+#status-box {
+    padding: 8px !important;
+    font-size: 12px !important;
+    line-height: 1.3;
+}
+
+#hint-toggle-btn {
+    min-height: 32px !important;
+    padding: 6px !important;
+    font-size: 11px !important;
+}
+
+#view-switch {
+    gap: 4px !important;
+}
+
+#view-switch .view-btn {
+    min-height: 36px !important;
+    padding: 6px 3px !important;
+    font-size: 11px !important;
+}
+
+#ar-actions {
+    grid-template-columns: 1fr 100px;
+    gap: 6px;
+}
+
+#toggle-blindspots,
+#lock-model {
+    min-height: 40px !important;
+    padding: 8px !important;
+    font-size: 11px !important;
+}
+
+#rotate-note {
+    font-size: 10px !important;
+    margin: 0 !important;
+}
+
+#ui-container.quiz-mode {
+    max-height: 48dvh !important;
+}
     </style>
 </head>
 
@@ -1295,6 +1365,7 @@ a-scene canvas {
 
 
         <div id="rotate-note">
+            Жаяу жүргіншіні орналастыру үшін нүктені басыңыз.
             Модельді айналдыру үшін экранды сырғытыңыз
         </div>
 
@@ -1766,7 +1837,7 @@ missTolerance: 10;"
     </a-scene>
 
 
-    <script src="./script.js?v=13"></script>
+    <script src="./script.js?v=14"></script>
 
 </body>
 </html>
