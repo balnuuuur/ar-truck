@@ -1354,6 +1354,117 @@ bindButton(driverViewBtn, () => {
 
     });
 
+const HIT_RADIUS = 40;
+const TAP_THRESHOLD = 12;
+
+let tapStart = null;
+
+document.addEventListener("pointerdown", (event) => {
+
+    tapStart = null;
+
+    if (currentView !== "ar") return;
+    if (uiContainer.contains(event.target)) return;
+    if (!event.isPrimary) return;
+
+    tapStart = {
+        x: event.clientX,
+        y: event.clientY,
+        id: event.pointerId
+    };
+
+});
+
+document.addEventListener("pointerup", (event) => {
+
+    const start = tapStart;
+    tapStart = null;
+
+    if (!start) return;
+    if (event.pointerId !== start.id) return;
+
+    if (currentView !== "ar") return;
+    if (uiContainer.contains(event.target)) return;
+    if (vehicleBusy) return;
+
+    if (!isMarkerFound && !isModelLocked) return;
+
+    const moveDistance = Math.hypot(
+        event.clientX - start.x,
+        event.clientY - start.y
+    );
+
+    if (moveDistance > TAP_THRESHOLD) return;
+
+    const scene = document.querySelector("a-scene");
+
+    if (!scene || !scene.camera || !scene.canvas) return;
+
+    const camera = scene.camera;
+    const rect = scene.canvas.getBoundingClientRect();
+
+    const THREE = AFRAME.THREE;
+
+    scene.object3D.updateMatrixWorld(true);
+    camera.updateMatrixWorld(true);
+
+    let nearestIndex = -1;
+    let nearestDistance = HIT_RADIUS;
+
+    visualSpots.forEach((spot, index) => {
+
+        const worldPosition = new THREE.Vector3();
+
+        spot.object3D.getWorldPosition(worldPosition);
+
+        worldPosition.project(camera);
+
+        if (
+            worldPosition.z < -1 ||
+            worldPosition.z > 1
+        ) return;
+
+        const screenX =
+            rect.left +
+            (worldPosition.x + 1) * rect.width / 2;
+
+        const screenY =
+            rect.top +
+            (1 - worldPosition.y) * rect.height / 2;
+
+        const distance = Math.hypot(
+            event.clientX - screenX,
+            event.clientY - screenY
+        );
+
+        if (distance <= nearestDistance) {
+
+            nearestDistance = distance;
+            nearestIndex = index;
+
+        }
+
+    });
+
+    if (nearestIndex !== -1) {
+
+        selectPoint(nearestIndex);
+
+        console.log(
+            "AR нүктесі таңдалды:",
+            nearestIndex + 1
+        );
+
+    }
+
+});
+
+
+document.addEventListener("pointercancel", () => {
+
+    tapStart = null;
+
+});
 
 
     bindButton(hintToggleBtn, () => {

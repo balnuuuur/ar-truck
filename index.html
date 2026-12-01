@@ -1067,6 +1067,20 @@ a-scene {
     display: none;
 }
 
+a-scene canvas {
+    touch-action: none !important;
+}
+
+#ui-container .point-btn {
+    min-height: 44px;
+    pointer-events: auto !important;
+    touch-action: manipulation !important;
+    cursor: pointer;
+}
+
+#points-grid {
+    gap: 6px;
+}
     </style>
 </head>
 
@@ -1752,7 +1766,7 @@ missTolerance: 10;"
     </a-scene>
 
 
-    <script src="./script.js?v=12"></script>
+    <script src="./script.js?v=13"></script>
 
 </body>
 </html>
